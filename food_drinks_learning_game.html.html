@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1565c0">
+<title>Food & Drinks Learning Game</title>
+<style>
+:root {
+  --blue:#1565c0; --dark-blue:#0d47a1; --pale:#f4f9ff;
+  --gold:#ffecb3; --green:#b9f6ca; --red:#ffebee;
+}
+* { box-sizing:border-box; }
+body {
+  font-family:Arial,sans-serif; text-align:center; background:var(--pale);
+  margin:0; color:#263238;
+}
+.page { display:none; padding:clamp(14px,3vw,28px); max-width:1100px; margin:auto; }
+.page.active { display:block; }
+h1,h2 { color:var(--blue); }
+h1 { font-size:clamp(1.7rem,4vw,2.5rem); }
+h2 { font-size:clamp(1.35rem,3vw,2rem); }
+p { line-height:1.5; }
+button {
+  background:var(--blue); color:white; border:0; padding:12px 20px;
+  margin:7px; border-radius:10px; cursor:pointer; font-size:16px;
+  font-weight:700; min-height:44px;
+}
+button:hover { background:var(--dark-blue); }
+button:focus-visible, .phrase:focus-visible, .unscramble-word:focus-visible {
+  outline:3px solid #ff9800; outline-offset:3px;
+}
+.secondary { background:#607d8b; }
+.secondary:hover { background:#455a64; }
+.match-container {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  justify-content:center; gap:12px; margin:20px auto; max-width:950px;
+}
+.image-box {
+  background:white; border:2px solid #90caf9; min-height:145px;
+  border-radius:12px; padding:12px 8px; font-size:clamp(35px,6vw,48px);
+  display:flex; flex-direction:column; justify-content:space-between;
+  align-items:center; gap:8px;
+}
+.dropzone {
+  width:100%; min-height:48px; border:2px dashed #90a4ae; margin-top:4px;
+  border-radius:8px; font-size:13px; padding:8px 5px; color:#455a64;
+  background:#fafafa; display:flex; align-items:center; justify-content:center;
+  overflow-wrap:anywhere; cursor:pointer;
+}
+.dropzone.selected { border-color:#ff9800; background:#fff8e1; }
+.dropzone.correct { background:var(--green); border-color:#2e7d32; }
+.phrases { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px auto; }
+.phrase {
+  background:var(--gold); border:1px solid #fbc02d; padding:10px 12px;
+  border-radius:9px; cursor:pointer; font-size:15px; user-select:none;
+}
+.phrase.selected { background:#ffe082; outline:3px solid #ff9800; }
+.phrase.used { opacity:.45; text-decoration:line-through; }
+.score { font-size:20px; color:#d84315; font-weight:bold; min-height:28px; }
+.answerBox {
+  min-height:64px; border:2px dashed #90a4ae; margin:16px auto;
+  width:min(95%,800px); padding:12px; border-radius:10px;
+  background:white; display:flex; flex-wrap:wrap; justify-content:center;
+  align-items:center; gap:7px;
+}
+.unscramble-word {
+  display:inline-block; background:#ffe082; border:1px solid #fbc02d;
+  margin:3px; padding:10px 12px; border-radius:8px; cursor:pointer;
+  font-size:16px; user-select:none;
+}
+.word-used { opacity:.35; pointer-events:none; }
+#feedback { min-height:28px; font-weight:bold; }
+#questionNumber { color:#455a64; }
+.instructions { color:#546e7a; }
+.home-card { background:white; border:1px solid #d6e8f7; border-radius:16px; padding:16px; max-width:650px; margin:20px auto; }
+@media(max-width:480px) {
+  button { width:min(100%,330px); }
+  .match-container { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+</style>
+</head>
+<body>
+
+<section id="home" class="page active">
+  <h1>🍔 Food & Drinks Learning Game 🥤</h1>
+  <p>Practice food vocabulary and sentence order. Have fun!</p>
+  <div class="home-card">
+    <h2>Choose a Game</h2>
+    <button onclick="startMatching()">Game 1: Matching</button>
+    <button onclick="startUnscramble()">Game 2: Unscramble</button>
+    <p class="instructions">You can play on a computer, tablet, or phone.</p>
+  </div>
+</section>
+
+<section id="game1" class="page">
+  <h2>Game 1: Match the Picture with the Phrase</h2>
+  <p class="instructions">Select a phrase, then select the matching picture's answer box. You can also drag phrases on a computer.</p>
+  <div id="images" class="match-container"></div>
+  <h3>Phrase Bank</h3>
+  <div id="phrases" class="phrases"></div>
+  <button onclick="checkGame1()">Check Answers</button>
+  <button class="secondary" onclick="resetMatching()">Reset Game</button>
+  <button class="secondary" onclick="showPage('home')">Home</button>
+  <p class="score" id="game1Result" aria-live="polite"></p>
+  <button id="continueButton" hidden onclick="startUnscramble()">Continue to Game 2</button>
+</section>
+
+<section id="game2" class="page">
+  <h2>Game 2: Unscramble the Sentence</h2>
+  <h3 id="questionNumber"></h3>
+  <p class="instructions">Tap or click the words in the correct order.</p>
+  <div id="wordBank" class="phrases"></div>
+  <div class="answerBox" id="answerBox" aria-label="Your sentence"></div>
+  <button onclick="checkSentence()">Check Answer</button>
+  <button class="secondary" onclick="clearSentence()">Clear</button>
+  <button class="secondary" onclick="showPage('home')">Home</button>
+  <p id="feedback" aria-live="polite"></p>
+</section>
+
+<section id="final" class="page">
+  <h1>🏆 Congratulations!</h1>
+  <h2>You completed the games!</h2>
+  <p class="score" id="finalScore"></p>
+  <p id="finalMessage"></p>
+  <button onclick="playAgain()">Play Again</button>
+  <button class="secondary" onclick="showPage('home')">Home</button>
+</section>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+const matchData = [
+  ["🥤🥤","two bottles of juice"],
+  ["🍛","a plate of fried rice"],
+  ["🍲","she wants a cup of soup"],
+  ["☕☕","two cans of coffee"],
+  ["🍚","a bowl of rice"],
+  ["🍪🍪🍪","three boxes of cookies"],
+  ["🥤","a can of cola"],
+  ["🍜","a plate of noodles"],
+  ["🍎🍎","two bags of apples"],
+  ["🧃🧃","two glasses of juice"]
+];
+
+let selectedPhrase = null;
+let matchingScore = 0;
+let current = 0;
+let totalCorrect = 0;
+let currentWords = [];
+
+function shuffle(array) {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startMatching() {
+  matchingScore = 0;
+  selectedPhrase = null;
+  document.getElementById("game1Result").textContent = "";
+  document.getElementById("continueButton").hidden = true;
+  showPage("game1");
+  buildMatching();
+}
+
+function buildMatching() {
+  const imagesDiv = document.getElementById("images");
+  const phrasesDiv = document.getElementById("phrases");
+  imagesDiv.innerHTML = "";
+  phrasesDiv.innerHTML = "";
+
+  matchData.forEach((item, index) => {
+    const box = document.createElement("div");
+    box.className = "image-box";
+    const picture = document.createElement("div");
+    picture.textContent = item[0];
+    const drop = document.createElement("div");
+    drop.className = "dropzone";
+    drop.textContent = "Tap here to place a phrase";
+    drop.dataset.answer = item[1];
+    drop.dataset.index = index;
+    drop.setAttribute("role", "button");
+    drop.setAttribute("tabindex", "0");
+    drop.setAttribute("aria-label", "Answer area for " + item[0]);
+    drop.addEventListener("click", () => placeSelectedPhrase(drop));
+    drop.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); placeSelectedPhrase(drop); }
+    });
+    drop.addEventListener("dragover", e => e.preventDefault());
+    drop.addEventListener("drop", e => {
+      e.preventDefault();
+      const phrase = e.dataTransfer.getData("text/plain");
+      if (phrase) placePhrase(drop, phrase);
+    });
+    box.append(picture, drop);
+    imagesDiv.appendChild(box);
+  });
+
+  shuffle(matchData).forEach(item => {
+    const phrase = document.createElement("button");
+    phrase.type = "button";
+    phrase.className = "phrase";
+    phrase.textContent = item[1];
+    phrase.draggable = true;
+    phrase.addEventListener("click", () => {
+      document.querySelectorAll(".phrase").forEach(p => p.classList.remove("selected"));
+      selectedPhrase = phrase;
+      phrase.classList.add("selected");
+    });
+    phrase.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", item[1]));
+    phrasesDiv.appendChild(phrase);
+  });
+}
+
+function placeSelectedPhrase(zone) {
+  if (selectedPhrase && !selectedPhrase.classList.contains("used")) {
+    placePhrase(zone, selectedPhrase.textContent);
+    selectedPhrase.classList.add("used");
+    selectedPhrase.classList.remove("selected");
+    selectedPhrase = null;
+  }
+}
+
+function placePhrase(zone, phrase) {
+  zone.textContent = phrase;
+  zone.dataset.placed = phrase;
+  zone.classList.remove("correct");
+}
+
+function checkGame1() {
+  matchingScore = 0;
+  document.querySelectorAll(".dropzone").forEach(zone => {
+    const isCorrect = zone.dataset.placed === zone.dataset.answer;
+    zone.classList.toggle("correct", isCorrect);
+    if (isCorrect) matchingScore++;
+  });
+  document.getElementById("game1Result").textContent = "Score: " + matchingScore + " / " + matchData.length;
+  document.getElementById("continueButton").hidden = false;
+}
+
+function resetMatching() {
+  buildMatching();
+  selectedPhrase = null;
+  document.getElementById("game1Result").textContent = "";
+  document.getElementById("continueButton").hidden = true;
+}
+
+const questions = [
+  "What does the boy need?",
+  "He needs a bowl of popcorn.",
+  "What does Mike want?",
+  "He wants two cups of coffee.",
+  "She needs a plate of dumplings.",
+  "What does Peter want?",
+  "He wants two bottles of water.",
+  "What do you need?",
+  "We need five cans of coffee.",
+  "What does Tom need?",
+  "He needs a plate of fried rice.",
+  "What do you want?",
+  "I want a glass of juice."
+];
+
+function startUnscramble() {
+  current = 0;
+  totalCorrect = 0;
+  showPage("game2");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  if (current >= questions.length) {
+    showFinal();
+    return;
+  }
+  document.getElementById("questionNumber").textContent =
+    "Question " + (current + 1) + " of " + questions.length;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("answerBox").innerHTML = "";
+  const sentence = questions[current].replace("?", " ?").replace(".", " .");
+  currentWords = shuffle(sentence.split(" "));
+  const bank = document.getElementById("wordBank");
+  bank.innerHTML = "";
+  currentWords.forEach((word, index) => {
+    const span = document.createElement("button");
+    span.type = "button";
+    span.className = "unscramble-word";
+    span.textContent = word;
+    span.addEventListener("click", () => {
+      if (span.classList.contains("word-used")) return;
+      const chosen = document.createElement("button");
+      chosen.type = "button";
+      chosen.className = "unscramble-word";
+      chosen.textContent = word;
+      chosen.title = "Tap to remove this word";
+      chosen.addEventListener("click", () => {
+        span.classList.remove("word-used");
+        chosen.remove();
+      });
+      document.getElementById("answerBox").appendChild(chosen);
+      span.classList.add("word-used");
+    });
+    bank.appendChild(span);
+  });
+}
+
+function clearSentence() {
+  document.getElementById("answerBox").innerHTML = "";
+  document.querySelectorAll("#wordBank .word-used").forEach(word => word.classList.remove("word-used"));
+  document.getElementById("feedback").textContent = "";
+}
+
+function checkSentence() {
+  const student = Array.from(document.getElementById("answerBox").children)
+    .map(el => el.textContent).join(" ")
+    .replace(" ?", "?").replace(" .", ".").trim();
+  if (student === questions[current]) {
+    totalCorrect++;
+    document.getElementById("feedback").textContent = "✅ Correct! Well done!";
+    current++;
+    setTimeout(loadQuestion, 850);
+  } else {
+    document.getElementById("feedback").textContent = "❌ Not quite. Try again!";
+  }
+}
+
+function showFinal() {
+  showPage("final");
+  const max = questions.length;
+  const total = matchingScore + totalCorrect;
+  document.getElementById("finalScore").textContent =
+    "Matching: " + matchingScore + " / " + matchData.length +
+    "  |  Sentence unscramble: " + totalCorrect + " / " + max;
+  document.getElementById("finalMessage").textContent =
+    "Total correct: " + total + " / " + (matchData.length + max);
+}
+
+function playAgain() {
+  matchingScore = 0;
+  totalCorrect = 0;
+  current = 0;
+  startMatching();
+}
+</script>
+</body>
+</html>

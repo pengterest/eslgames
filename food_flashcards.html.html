@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 4 ESL - Food Flashcards</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Arial Rounded MT Bold", Arial, sans-serif;
+    background: linear-gradient(135deg, #dff6ff, #fff1d6);
+    text-align: center;
+    color: #263b50;
+}
+
+header {
+    padding: 25px 10px 10px;
+}
+
+h1 {
+    color: #176b87;
+    font-size: 32px;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    font-size: 18px;
+    color: #536878;
+}
+
+.container {
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.progress {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 15px;
+    color: #176b87;
+}
+
+.card {
+    width: 100%;
+    height: 330px;
+    perspective: 1000px;
+    cursor: pointer;
+}
+
+.card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+}
+
+.card.flipped .card-inner {
+    transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+    padding: 20px;
+}
+
+.card-front {
+    background: white;
+    border: 6px solid #65c6da;
+}
+
+.card-back {
+    background: #fff0c2;
+    border: 6px solid #f4bc52;
+    transform: rotateY(180deg);
+}
+
+.emoji {
+    font-size: 105px;
+    margin-bottom: 15px;
+}
+
+.word {
+    font-size: 38px;
+    font-weight: bold;
+    color: #176b87;
+}
+
+.answer {
+    font-size: 34px;
+    font-weight: bold;
+    color: #b36b00;
+}
+
+.instruction {
+    margin-top: 15px;
+    color: #657786;
+    font-size: 15px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+button {
+    border: none;
+    padding: 13px 22px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    background: #2196a8;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #14758b;
+}
+
+.flip-btn {
+    background: #f2a93b;
+}
+
+.speak-btn {
+    background: #69a65b;
+}
+
+.shuffle-btn {
+    background: #9673c6;
+}
+
+footer {
+    padding: 20px;
+    color: #718096;
+    font-size: 14px;
+}
+
+@media(max-width: 500px) {
+    h1 { font-size: 25px; }
+    .card { height: 290px; }
+    .word { font-size: 30px; }
+    .answer { font-size: 27px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🍽️ FOOD FLASHCARDS 🍽️</h1>
+    <div class="subtitle">Grade 4 ESL Vocabulary</div>
+</header>
+
+<div class="container">
+
+    <div class="progress" id="progress">
+        Card 1 of 7
+    </div>
+
+    <div class="card" id="card" onclick="flipCard()">
+        <div class="card-inner">
+
+            <div class="card-front">
+                <div class="emoji" id="frontEmoji">🧋</div>
+                <div class="word" id="frontWord">Milk Tea</div>
+                <div class="instruction">Click the card to reveal!</div>
+            </div>
+
+            <div class="card-back">
+                <div class="emoji" id="backEmoji">🧋</div>
+                <div class="answer" id="backWord">Milk Tea</div>
+                <div class="instruction">Great job! 🎉</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="previousCard()">⬅ Previous</button>
+        <button class="flip-btn" onclick="flipCard()">🔄 Flip Card</button>
+        <button onclick="nextCard()">Next ➡</button>
+    </div>
+
+    <div class="controls">
+        <button class="speak-btn" onclick="speakWord()">🔊 Listen</button>
+        <button class="shuffle-btn" onclick="shuffleCards()">🔀 Shuffle</button>
+    </div>
+
+</div>
+
+<footer>
+    Learn • Read • Listen • Remember!
+</footer>
+
+<script>
+
+const foods = [
+    { word: "Milk Tea", emoji: "🧋" },
+    { word: "Beef Noodles", emoji: "🍜" },
+    { word: "Corn Soup", emoji: "🌽🥣" },
+    { word: "Pancakes", emoji: "🥞" },
+    { word: "Fried Chicken", emoji: "🍗" },
+    { word: "Dumplings", emoji: "🥟" },
+    { word: "Fried Rice", emoji: "🍚" }
+];
+
+let current = 0;
+
+function displayCard() {
+
+    const food = foods[current];
+
+    document.getElementById("frontEmoji").textContent = food.emoji;
+    document.getElementById("backEmoji").textContent = food.emoji;
+
+    document.getElementById("frontWord").textContent = food.word;
+    document.getElementById("backWord").textContent = food.word;
+
+    document.getElementById("progress").textContent =
+        `Card ${current + 1} of ${foods.length}`;
+
+    document.getElementById("card").classList.remove("flipped");
+}
+
+function flipCard() {
+    document.getElementById("card").classList.toggle("flipped");
+}
+
+function nextCard() {
+    current = (current + 1) % foods.length;
+    displayCard();
+}
+
+function previousCard() {
+    current = (current - 1 + foods.length) % foods.length;
+    displayCard();
+}
+
+function speakWord() {
+
+    const word = foods[current].word;
+
+    const speech = new SpeechSynthesisUtterance(word);
+
+    speech.lang = "en-US";
+    speech.rate = 0.85;
+    speech.pitch = 1;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(speech);
+}
+
+function shuffleCards() {
+
+    for (let i = foods.length - 1; i > 0; i--) {
+
+        let j = Math.floor(Math.random() * (i + 1));
+
+        [foods[i], foods[j]] = [foods[j], foods[i]];
+    }
+
+    current = 0;
+    displayCard();
+}
+
+displayCard();
+
+</script>
+
+</body>
+</html>

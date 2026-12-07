@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Feud - ESL Grade 4</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #102b46;
+    color: white;
+    text-align: center;
+}
+
+header {
+    background: #f5bd35;
+    color: #17314a;
+    padding: 18px;
+    border-bottom: 6px solid #e58a27;
+}
+
+h1 {
+    margin: 0;
+    font-size: 42px;
+    letter-spacing: 3px;
+}
+
+header p {
+    margin: 6px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 20px;
+}
+
+.teams {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.team {
+    background: #ffffff;
+    color: #17314a;
+    padding: 15px;
+    border-radius: 15px;
+    width: 45%;
+    border: 4px solid #f5bd35;
+}
+
+.team h2 { margin: 0; }
+
+.score {
+    font-size: 42px;
+    font-weight: bold;
+    color: #e58a27;
+}
+
+.team button {
+    padding: 7px 12px;
+    margin: 3px;
+}
+
+.round {
+    font-size: 18px;
+    color: #f5bd35;
+    font-weight: bold;
+    margin: 15px;
+}
+
+.question {
+    background: #ffffff;
+    color: #17314a;
+    padding: 20px;
+    border-radius: 15px;
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    min-height: 95px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.answer {
+    background: #1b6090;
+    border: 3px solid #f5bd35;
+    border-radius: 12px;
+    padding: 16px;
+    min-height: 65px;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.answer:hover {
+    background: #287cb0;
+}
+
+.answer.revealed {
+    background: #f5bd35;
+    color: #17314a;
+    cursor: default;
+}
+
+.number {
+    background: #17314a;
+    color: white;
+    padding: 6px 11px;
+    border-radius: 50%;
+}
+
+.points {
+    font-size: 16px;
+}
+
+.controls {
+    margin-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover { opacity: 0.85; }
+
+.main-btn {
+    background: #f5bd35;
+    color: #17314a;
+}
+
+.blue-btn {
+    background: #2385b8;
+    color: white;
+}
+
+.red-btn {
+    background: #d9534f;
+    color: white;
+}
+
+.message {
+    margin: 20px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #f5bd35;
+    min-height: 28px;
+}
+
+footer {
+    padding: 20px;
+    color: #b9d1e5;
+}
+
+@media(max-width: 500px) {
+    h1 { font-size: 29px; }
+    .question { font-size: 21px; }
+    .answer { font-size: 15px; padding: 10px; }
+    .team h2 { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🍔 FOOD FEUD! 🍕</h1>
+    <p>GUESS THE TOP ANSWERS!</p>
+    <p>GRADE 4 ESL CLASSROOM GAME</p>
+</header>
+
+<div class="container">
+
+    <div class="teams">
+
+        <div class="team">
+            <h2>🔵 TEAM A</h2>
+            <div class="score" id="scoreA">0</div>
+            <button class="blue-btn" onclick="addPoints('A')">
+                + Points
+            </button>
+        </div>
+
+        <div class="team">
+            <h2>🔴 TEAM B</h2>
+            <div class="score" id="scoreB">0</div>
+            <button class="red-btn" onclick="addPoints('B')">
+                + Points
+            </button>
+        </div>
+
+    </div>
+
+    <div class="round" id="round">
+        ROUND 1
+    </div>
+
+    <div class="question" id="question">
+        Name a popular fast food.
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="message" id="message">
+        Click an answer to reveal it!
+    </div>
+
+    <div class="controls">
+        <button class="main-btn" onclick="previousRound()">
+            ◀ Previous
+        </button>
+
+        <button class="main-btn" onclick="nextRound()">
+            Next Round ▶
+        </button>
+    </div>
+
+    <div class="controls">
+        <button class="blue-btn" onclick="setTurn('A')">
+            Team A Turn
+        </button>
+
+        <button class="red-btn" onclick="setTurn('B')">
+            Team B Turn
+        </button>
+    </div>
+
+    <div class="controls">
+        <button class="red-btn" onclick="resetGame()">
+            ↻ Reset Game
+        </button>
+    </div>
+
+</div>
+
+<footer>
+    ⭐ Think fast! Speak English! Have fun! ⭐
+</footer>
+
+<script>
+
+const rounds = [
+
+{
+question: "Name a popular fast food.",
+answers: [
+["Pizza", 30],
+["Burger", 25],
+["Fried Chicken", 20],
+["French Fries", 15],
+["Hot Dog", 10]
+]
+},
+
+{
+question: "Name a food you eat for breakfast.",
+answers: [
+["Eggs", 30],
+["Bread", 25],
+["Pancakes", 20],
+["Cereal", 15],
+["Rice", 10]
+]
+},
+
+{
+question: "Name a popular fruit.",
+answers: [
+["Apple", 30],
+["Banana", 25],
+["Orange", 20],
+["Mango", 15],
+["Watermelon", 10]
+]
+},
+
+{
+question: "Name a food that is sweet.",
+answers: [
+["Ice Cream", 30],
+["Cake", 25],
+["Chocolate", 20],
+["Candy", 15],
+["Donut", 10]
+]
+},
+
+{
+question: "Name a food you eat with a spoon.",
+answers: [
+["Soup", 30],
+["Rice", 25],
+["Ice Cream", 20],
+["Cereal", 15],
+["Porridge", 10]
+]
+},
+
+{
+question: "Name a popular drink.",
+answers: [
+["Water", 30],
+["Milk", 25],
+["Juice", 20],
+["Milk Tea", 15],
+["Soda", 10]
+]
+},
+
+{
+question: "Name a food you can buy at a night market.",
+answers: [
+["Fried Chicken", 30],
+["Dumplings", 25],
+["Sausage", 20],
+["Stinky Tofu", 15],
+["Fried Rice", 10]
+]
+},
+
+{
+question: "Name a food made with cheese.",
+answers: [
+["Pizza", 30],
+["Cheeseburger", 25],
+["Sandwich", 20],
+["Mac and Cheese", 15],
+["Cheese Sandwich", 10]
+]
+}
+
+];
+
+let currentRound = 0;
+let scoreA = 0;
+let scoreB = 0;
+let activeTeam = "A";
+
+function displayRound() {
+
+    const round = rounds[currentRound];
+
+    document.getElementById("round").textContent =
+        "ROUND " + (currentRound + 1) +
+        " OF " + rounds.length;
+
+    document.getElementById("question").textContent =
+        round.question;
+
+    document.getElementById("message").textContent =
+        "Team " + activeTeam + ", it's your turn!";
+
+    const board = document.getElementById("board");
+
+    board.innerHTML = "";
+
+    round.answers.forEach((item, index) => {
+
+        const div = document.createElement("div");
+
+        div.className = "answer";
+        div.innerHTML =
+            '<span class="number">' + (index + 1) +
+            '</span><span class="hidden">?????</span>' +
+            '<span class="points">+' + item[1] + '</span>';
+
+        div.onclick = function() {
+
+            if (div.classList.contains("revealed")) {
+                return;
+            }
+
+            div.classList.add("revealed");
+
+            div.innerHTML =
+                '<span>' + item[0] + '</span>' +
+                '<span class="points">' + item[1] +
+                ' pts</span>';
+
+            document.getElementById("message").textContent =
+                "Great job! " + item[0] +
+                " is worth " + item[1] + " points!";
+
+            if (board.querySelectorAll(".revealed").length
+                === round.answers.length) {
+
+                document.getElementById("message").textContent =
+                    "All answers revealed! Great game!";
+
+            }
+
+        };
+
+        board.appendChild(div);
+
+    });
+
+}
+
+function addPoints(team) {
+
+    const revealed = document.querySelectorAll(".revealed");
+
+    let points = 0;
+
+    revealed.forEach((item) => {
+
+        const pointText = item.querySelector(".points").textContent;
+
+        points += parseInt(pointText);
+
+    });
+
+    if (points === 0) {
+        alert("Reveal an answer first!");
+        return;
+    }
+
+    if (team === "A") {
+        scoreA += points;
+        document.getElementById("scoreA").textContent = scoreA;
+    } else {
+        scoreB += points;
+        document.getElementById("scoreB").textContent = scoreB;
+    }
+
+    // Prevent the same answers from being scored twice.
+    revealed.forEach(item => {
+        item.classList.remove("revealed");
+        item.classList.add("scored");
+        item.style.opacity = "0.65";
+        item.style.pointerEvents = "none";
+    });
+
+    document.getElementById("message").textContent =
+        team + " earned " + points + " points!";
+}
+
+function setTurn(team) {
+
+    activeTeam = team;
+
+    document.getElementById("message").textContent =
+        "Team " + team + ", it's your turn!";
+
+}
+
+function nextRound() {
+
+    if (currentRound < rounds.length - 1) {
+        currentRound++;
+        displayRound();
+    } else {
+
+        let winner = scoreA > scoreB ? "TEAM A" :
+                     scoreB > scoreA ? "TEAM B" : "IT'S A TIE!";
+
+        document.getElementById("message").textContent =
+            "🏆 GAME OVER! WINNER: " + winner;
+
+    }
+
+}
+
+function previousRound() {
+
+    if (currentRound > 0) {
+        currentRound--;
+        displayRound();
+    }
+
+}
+
+function resetGame() {
+
+    if (!confirm("Are you sure you want to reset the game?")) {
+        return;
+    }
+
+    currentRound = 0;
+    scoreA = 0;
+    scoreB = 0;
+    activeTeam = "A";
+
+    document.getElementById("scoreA").textContent = 0;
+    document.getElementById("scoreB").textContent = 0;
+
+    displayRound();
+
+}
+
+displayRound();
+
+</script>
+
+</body>
+</html>

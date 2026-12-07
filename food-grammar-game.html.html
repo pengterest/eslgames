@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Words & Grammar Game</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #24324a;
+      --muted: #66748b;
+      --blue: #315fce;
+      --blue-dark: #244aa4;
+      --pale: #edf3ff;
+      --line: #dce4f0;
+      --green: #16734a;
+      --red: #a23a36;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #f6f8ff, #e9f4ef);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .app {
+      width: min(100%, 760px);
+      min-height: 470px;
+      padding: clamp(22px, 5vw, 42px);
+      border: 1px solid rgba(220, 228, 240, .9);
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 18px 55px rgba(39, 61, 102, .12);
+    }
+    .brand { margin: 0 0 8px; color: var(--blue); font-size: .82rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    h1, h2 { line-height: 1.15; }
+    h1 { margin: 0 0 12px; font-size: clamp(2rem, 6vw, 3rem); }
+    h2 { margin: 0 0 12px; font-size: clamp(1.45rem, 4vw, 2rem); }
+    p { color: var(--muted); }
+    .intro { max-width: 56ch; margin: 0 0 26px; font-size: 1.08rem; }
+    .game-list { display: grid; gap: 14px; margin-top: 26px; }
+    .game-card {
+      width: 100%; padding: 20px; text-align: left; cursor: pointer;
+      border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink);
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .game-card:hover, .game-card:focus-visible { transform: translateY(-2px); border-color: var(--blue); box-shadow: 0 8px 22px rgba(49, 95, 206, .12); }
+    .game-card strong { display: block; margin-bottom: 4px; font-size: 1.12rem; }
+    .game-card span { color: var(--muted); }
+    .topline { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; color: var(--muted); font-size: .93rem; }
+    .score { padding: 6px 11px; border-radius: 999px; background: var(--pale); color: var(--blue-dark); font-weight: 750; white-space: nowrap; }
+    .progress-track { height: 9px; margin-bottom: 26px; overflow: hidden; border-radius: 99px; background: #edf0f5; }
+    .progress-fill { height: 100%; border-radius: inherit; background: var(--blue); transition: width .25s ease; }
+    .prompt { margin: 8px 0 18px; color: var(--ink); font-size: 1.2rem; font-weight: 700; }
+    .answer-box { display: flex; min-height: 76px; flex-wrap: wrap; align-content: flex-start; gap: 9px; padding: 12px; border: 2px dashed #cbd6e7; border-radius: 14px; background: #fafcff; }
+    .answer-box.empty::before { content: "Tap the words below to build the answer"; align-self: center; padding: 7px; color: #8995a8; }
+    .word-bank { display: flex; flex-wrap: wrap; gap: 9px; margin: 17px 0 20px; }
+    .word, .action {
+      min-height: 44px; padding: 9px 15px; cursor: pointer; border-radius: 11px;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .word { border: 1px solid #cbd8f1; background: var(--pale); color: #263d70; font-weight: 650; }
+    .word:hover, .action:hover { transform: translateY(-1px); }
+    .word:disabled { cursor: default; opacity: .38; }
+    .word.in-answer { border-color: #b8cafa; background: #fff; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .action { border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 700; }
+    .action.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .action.primary:hover { background: var(--blue-dark); }
+    .action:focus-visible, .word:focus-visible, .game-card:focus-visible { outline: 3px solid #93b3ff; outline-offset: 2px; }
+    .feedback { min-height: 30px; margin: 14px 0 0; font-weight: 700; }
+    .feedback.good { color: var(--green); }
+    .feedback.try { color: var(--red); }
+    .result { text-align: center; padding: 30px 0 10px; }
+    .result .big-score { margin: 10px 0; color: var(--blue); font-size: clamp(2.5rem, 9vw, 4.5rem); font-weight: 850; line-height: 1; }
+    .result .controls { justify-content: center; margin-top: 24px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .app { min-height: 0; border-radius: 18px; }
+      .topline { align-items: flex-start; }
+      .word, .action { padding: 9px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="app" aria-live="polite"></main>
+  <script>
+    const games = {
+      phrases: {
+        title: "Game 1: Food Phrases",
+        description: "Unscramble each food phrase.",
+        items: [
+          "two bottles of juice",
+          "a plate of fried rice",
+          "she wants a cup of soup",
+          "two cans of coffee",
+          "a bowl of rice",
+          "three boxes of cookies",
+          "a can of cola",
+          "a plate of noodles",
+          "two bags of apples",
+          "two glasses of juice"
+        ]
+      },
+      grammar: {
+        title: "Game 2: Questions & Sentences",
+        description: "Unscramble the words to make a question or sentence.",
+        items: [
+          "What does the boy need?",
+          "He needs a bowl of popcorn.",
+          "What does Mike want?",
+          "He wants two cups of coffee.",
+          "She needs a plate of dumplings.",
+          "What does Peter want?",
+          "He wants two bottles of water.",
+          "What do you need?",
+          "We need five cans of coffee.",
+          "What does Tom need?",
+          "He needs a plate of fried rice.",
+          "What do you want?",
+          "I want a glass of juice."
+        ]
+      }
+    };
+
+    const app = document.getElementById("app");
+    const state = { page: "start", gameKey: null, index: 0, score: 0, checked: false, available: [], built: [] };
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+    function shuffle(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+    function normalized(text) {
+      return text.toLowerCase().replace(/[.,!?;:]/g, "").replace(/\s+/g, " ").trim();
+    }
+    function showStart() {
+      state.page = "start";
+      app.innerHTML = `
+        <p class="brand">Food words • English grammar</p>
+        <h1>Ready to play?</h1>
+        <p class="intro">Build the food phrases and sentences by putting scrambled words in the right order. Tap a word to add it; tap an answer word to take it back.</p>
+        <button class="action primary" data-action="choose">Choose a game</button>`;
+    }
+    function showChoose() {
+      state.page = "choose";
+      app.innerHTML = `
+        <p class="brand">Pick a round</p>
+        <h1>Choose your game</h1>
+        <div class="game-list">
+          ${Object.entries(games).map(([key, game]) => `
+            <button class="game-card" data-action="start-game" data-game="${key}">
+              <strong>${escapeHtml(game.title)}</strong><span>${escapeHtml(game.description)} ${game.items.length} puzzles.</span>
+            </button>`).join("")}
+        </div>
+        <div class="controls" style="margin-top:18px"><button class="action" data-action="home">Back</button></div>`;
+    }
+    function startGame(key) {
+      state.gameKey = key;
+      state.index = 0;
+      state.score = 0;
+      state.page = "play";
+      prepareQuestion();
+      renderQuestion();
+    }
+    function prepareQuestion() {
+      const target = games[state.gameKey].items[state.index];
+      const words = target.match(/\S+/g) || [];
+      let mixed = shuffle(words.map((text, id) => ({ id, text })));
+      if (words.length > 1 && mixed.every((word, i) => word.id === i)) mixed = [...mixed.slice(1), mixed[0]];
+      state.available = mixed;
+      state.built = [];
+      state.checked = false;
+    }
+    function renderQuestion() {
+      const game = games[state.gameKey];
+      const target = game.items[state.index];
+      const total = game.items.length;
+      const progress = Math.round((state.index / total) * 100);
+      const answerHtml = state.built.map((word, i) => `<button class="word in-answer" data-action="remove-word" data-index="${i}" aria-label="Remove ${escapeHtml(word.text)}">${escapeHtml(word.text)}</button>`).join("");
+      const bankHtml = state.available.map(word => `<button class="word" data-action="add-word" data-id="${word.id}" ${state.checked ? "disabled" : ""}>${escapeHtml(word.text)}</button>`).join("");
+      app.innerHTML = `
+        <div class="topline"><span>${escapeHtml(game.title)} · Puzzle ${state.index + 1} of ${total}</span><span class="score">Score: ${state.score}</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${state.index}"><div class="progress-fill" style="width:${progress}%"></div></div>
+        <h2>${escapeHtml(game.description)}</h2>
+        <p class="prompt">Put the words in the correct order:</p>
+        <div class="answer-box ${state.built.length ? "" : "empty"}" aria-label="Your answer">${answerHtml}</div>
+        <div class="word-bank" aria-label="Scrambled words">${bankHtml}</div>
+        <div class="controls">
+          ${state.checked
+            ? `<button class="action primary" data-action="next">${state.index + 1 === total ? "See results" : "Next puzzle"}</button>`
+            : `<button class="action primary" data-action="check">Check answer</button><button class="action" data-action="clear">Clear</button><button class="action" data-action="skip">Skip</button>`}
+          <button class="action" data-action="choose">Change game</button>
+        </div>
+        <p class="feedback" id="feedback" role="status"></p>`;
+      if (state.checked) {
+        const isCorrect = normalized(state.built.map(w => w.text).join(" ")) === normalized(target);
+        const feedback = document.getElementById("feedback");
+        feedback.className = `feedback ${isCorrect ? "good" : "try"}`;
+        feedback.textContent = isCorrect ? "Correct! Nice work." : `Not quite. The answer is: ${target}`;
+      }
+    }
+    function checkAnswer() {
+      if (state.checked) return;
+      const target = games[state.gameKey].items[state.index];
+      const correct = normalized(state.built.map(w => w.text).join(" ")) === normalized(target);
+      state.checked = true;
+      if (correct) state.score++;
+      renderQuestion();
+    }
+    function nextQuestion() {
+      if (state.index + 1 >= games[state.gameKey].items.length) {
+        state.page = "result";
+        renderResult();
+        return;
+      }
+      state.index++;
+      prepareQuestion();
+      renderQuestion();
+    }
+    function renderResult() {
+      const game = games[state.gameKey];
+      app.innerHTML = `
+        <section class="result">
+          <p class="brand">Round complete</p>
+          <h1>${escapeHtml(game.title)}</h1>
+          <p class="big-score">${state.score} / ${game.items.length}</p>
+          <p>You got ${state.score} out of ${game.items.length} puzzles correct on your first check.</p>
+          <div class="controls">
+            <button class="action primary" data-action="replay">Play this game again</button>
+            <button class="action" data-action="choose">Choose the other game</button>
+            <button class="action" data-action="home">Home</button>
+          </div>
+        </section>`;
+    }
+
+    app.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const action = button.dataset.action;
+      if (action === "choose") return showChoose();
+      if (action === "home") return showStart();
+      if (action === "start-game") return startGame(button.dataset.game);
+      if (action === "replay") return startGame(state.gameKey);
+      if (action === "add-word") {
+        if (state.checked) return;
+        const id = Number(button.dataset.id);
+        const index = state.available.findIndex(word => word.id === id);
+        if (index !== -1) state.built.push(state.available.splice(index, 1)[0]);
+        return renderQuestion();
+      }
+      if (action === "remove-word") {
+        if (state.checked) return;
+        const word = state.built.splice(Number(button.dataset.index), 1)[0];
+        state.available.push(word);
+        return renderQuestion();
+      }
+      if (action === "clear") {
+        state.available.push(...state.built);
+        state.built = [];
+        return renderQuestion();
+      }
+      if (action === "check") return checkAnswer();
+      if (action === "skip") return nextQuestion();
+      if (action === "next") return nextQuestion();
+    });
+
+    showStart();
+  </script>
+</body>
+</html>
